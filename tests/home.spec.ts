@@ -22,7 +22,7 @@ test('About keeps the bio, contact, tech stack, photo, resume and Now Playing', 
   const social = {
     github: 'https://github.com/oliveirag',
     linkedin: 'https://www.linkedin.com/in/notgui/',
-    twitter: 'https://x.com/guiwastaken',
+    twitter: 'https://x.com/notgui',
     instagram: 'https://www.instagram.com/notgui/',
   };
   for (const [name, href] of Object.entries(social)) {

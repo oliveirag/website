@@ -21,7 +21,7 @@ test('Top 5 is its own page with the movies, anime and video games lists', async
   const lists = {
     '#movies': ['The Prestige', 'Interstellar', 'Fight Club', 'Shutter Island', 'Shawshank Redemption'],
     '#anime': ['Vinland Saga', 'Attack on Titan', 'Hunter x Hunter', 'Solo Leveling', 'Chainsaw Man'],
-    '#video-games': ['CSGO', 'Ghost of Tsushima', 'Red Dead Redemption 2', 'AC Black Flag Resynced', 'The Last Of Us Part 1'],
+    '#video-games': ['CSGO', 'Ghost of Tsushima', 'Red Dead Redemption 2', 'AC Black Flag Resynced', 'The Last of Us Part II'],
   };
   for (const [list, titles] of Object.entries(lists)) {
     const shown = await page.locator(list).getByRole('img').evaluateAll((images) => images.map((img) => img.getAttribute('alt')));
