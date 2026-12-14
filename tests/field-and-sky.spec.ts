@@ -331,7 +331,7 @@ for (const [size, viewport] of Object.entries({ desktop: DESKTOP, phone: PHONE }
   test(`everything on Top 5 and Chatbot can be scrolled to and clicked (${size})`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/top-5');
-    for (const title of ['The Prestige', 'Vinland Saga', 'The Last Of Us Part 1']) {
+    for (const title of ['The Prestige', 'Vinland Saga', 'The Last of Us Part II']) {
       await page.getByRole('img', { name: title }).click({ trial: true });
       await expect(page.getByRole('img', { name: title })).toBeInViewport();
     }
