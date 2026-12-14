@@ -82,7 +82,18 @@ export const test = base.extend<{ scene: boolean; intro: boolean }>({
         }
       });
     }
-    if (!scene) {
+    if (scene) {
+      // Headless Chromium draws WebGL in software, where the page would show the still picture of the grass
+      // instead of the scene, and slow frames would lighten it down to that picture too. Tests that ask for
+      // the scene keep the full one.
+      await page.addInitScript(() => {
+        try {
+          localStorage.setItem('notgui:full-scene', 'true');
+        } catch {
+          // Storage is blocked in this test: the scene may be lightened, which no test checks.
+        }
+      });
+    } else {
       await page.addInitScript(() => {
         const getContext = HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {

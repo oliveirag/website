@@ -230,3 +230,57 @@ test.describe('with the scene running', () => {
     expect(await field(page).boundingBox()).toEqual(band);
   });
 });
+
+// Where WebGL2 is drawn on the CPU, or frames come slowly, the scene lightens itself down to the still picture,
+// so the page keeps up. Headless Chromium draws WebGL in software (SwiftShader), so it stands in for such a
+// browser once the fixture's full-scene setting is taken away.
+test.describe('on a machine that can barely draw the scene', () => {
+  test.use({ scene: true, viewport: SCENE_VIEWPORT });
+
+  const letTheSceneLighten = (page: Page) =>
+    page.addInitScript(() => {
+      try {
+        localStorage.removeItem('notgui:full-scene');
+      } catch {
+        // Storage is blocked: nothing was set either.
+      }
+    });
+
+  test('WebGL2 drawn in software shows the still picture from the start and never downloads the scene', async ({ page }) => {
+    await letTheSceneLighten(page);
+    const scripts: Promise<string>[] = [];
+    page.on('response', (response) => {
+      if (new URL(response.url()).pathname.startsWith('/_astro/') && response.url().endsWith('.js')) scripts.push(response.text());
+    });
+    await page.goto('/top-5');
+    await expect.poll(() => pictureInField(page)).not.toBeNull();
+    await page.waitForLoadState('networkidle');
+    await expect(field(page).locator('canvas')).toHaveCount(0);
+    const bodies = await Promise.all(scripts);
+    expect(bodies.some((body) => body.includes('DESIGNELY LTD'))).toBe(false);
+  });
+
+  test('slow frames lighten the running scene down to the still picture, and the next page load starts there', async ({ page }) => {
+    await letTheSceneLighten(page);
+    // A graphics card that reports itself as one but takes 70ms a frame.
+    await page.addInitScript(() => {
+      const getParameter = WebGL2RenderingContext.prototype.getParameter;
+      WebGL2RenderingContext.prototype.getParameter = function (this: WebGL2RenderingContext, name: number) {
+        const value = getParameter.call(this, name);
+        return typeof value === 'string' && /swiftshader/i.test(value) ? 'ANGLE (Intel, Intel(R) UHD Graphics 620, D3D11)' : value;
+      };
+      window.requestAnimationFrame = (callback) => window.setTimeout(() => callback(performance.now()), 70);
+      window.cancelAnimationFrame = (id) => window.clearTimeout(id);
+    });
+    await page.goto('/top-5');
+    await expect(field(page).locator('canvas')).toHaveCount(1);
+    await expect(field(page).locator('[data-lightening]')).toHaveAttribute('data-lightening', '3', { timeout: 15_000 });
+    await expect(field(page).locator('canvas')).toHaveCount(0);
+    await expect.poll(() => pictureInField(page)).not.toBeNull();
+
+    await page.reload();
+    await expect.poll(() => pictureInField(page)).not.toBeNull();
+    await expect(field(page).locator('[data-lightening]')).toHaveAttribute('data-lightening', '3');
+    await expect(field(page).locator('canvas')).toHaveCount(0);
+  });
+});

@@ -14,6 +14,10 @@ _Avoid_: Splash, loader, landing
 The grass scene pinned to the bottom of the screen, under the Sky. It is always visible and nothing touches it.
 _Avoid_: Hero, landing page, background
 
+**Lightening**:
+How far the Field steps down on a machine that can't draw it smoothly: full scene, lower resolution, fast quality, then a still picture of the grass. It only steps down, and holds for the browser session.
+_Avoid_: Fallback, degraded mode
+
 **Sky**:
 The area above the Field where page content sits and scrolls, fading out before it reaches the grass.
 _Avoid_: Content area, page body
