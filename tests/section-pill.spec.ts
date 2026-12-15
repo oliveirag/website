@@ -110,7 +110,8 @@ test.describe('the Section pill', () => {
     await expect(list(page).getByRole('menuitem')).toHaveText(SECTIONS);
     await expect(item(page, 'Introduction')).toHaveAttribute('aria-current', 'location');
     await expect(list(page).locator('[aria-current]')).toHaveCount(1);
-    // It opens above the pill.
+    // It opens above the pill, measured once it has finished sliding into place.
+    await motionSettled(page);
     const gap = await page.evaluate(
       () => document.getElementById('section-pill')!.getBoundingClientRect().top - document.getElementById('section-list')!.getBoundingClientRect().bottom,
     );

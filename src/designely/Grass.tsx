@@ -14,7 +14,8 @@
  *
  * Edited for notgui.com: the scene settings the export kept inside PARAMS (horizon, camera height, dry colour,
  * flower colour, sky mode and quality) are props too, and the artboard size is exported. An onUnavailable prop
- * says when the scene couldn't start (no WebGL2), so the page can show something else. Nothing else changed.
+ * says when the scene couldn't start (no WebGL2), so the page can show something else. A pixelRatioMax prop caps
+ * the resolution the scene draws at, so the page can lighten it where frames come slowly. Nothing else changed.
  */
 "use client";
 
@@ -60,6 +61,8 @@ export interface GrassProps {
   className?: string;
   /** Styles for the stage, over its own: full width at the artboard's aspect ratio. */
   style?: CSSProperties;
+  /** The most device pixels the scene draws per CSS pixel, from 1 to 2. Default 2. Added for notgui.com. */
+  pixelRatioMax?: number;
   /** Holds the scene on its current frame while true. */
   paused?: boolean;
   /** Called once if the scene couldn't start, as in a browser without WebGL2. Added for notgui.com. */
@@ -113,7 +116,7 @@ const SCENE = {
 /** The artboard's size. The scene scales it to cover the stage, so a stage of another shape crops it. */
 export const grassArtboard = { width: SCENE.canvas.width, height: SCENE.canvas.height };
 
-type Settings = Omit<GrassProps, "className" | "style" | "paused" | "onUnavailable">;
+type Settings = Omit<GrassProps, "className" | "style" | "paused" | "onUnavailable" | "pixelRatioMax">;
 
 /** A number kept between min and max (whole when asked), or undefined when it isn't a number. */
 function numberIn(value: number | undefined, min: number, max: number, whole = false): number | undefined {
@@ -134,7 +137,7 @@ function colourOf(hex: string | undefined): [number, number, number, number] | u
 }
 
 /** The scene with the props' settings in its layer (a value of the wrong type, or a colour that isn't hex, keeps the exported one). */
-function sceneWith(settings: Settings): DesignelyScene {
+function sceneWith(settings: Settings, pixelRatioMax?: number): DesignelyScene {
   const params: Record<string, unknown> = { ...PARAMS };
   const set = (name: string, value: unknown) => {
     if (value !== undefined) params[name] = value;
@@ -155,14 +158,15 @@ function sceneWith(settings: Settings): DesignelyScene {
   set("uFlowerColor", colourOf(settings.flowerColour));
   set("uSky", settings.sky === "generated" || settings.sky === "transparent" ? settings.sky : undefined);
   set("uQuality", settings.quality === "high" || settings.quality === "fast" ? settings.quality : undefined);
-  return { ...SCENE, layers: [{ ...LAYER, params }] };
+  const dprMax = numberIn(pixelRatioMax, 1, 2) ?? SCENE.canvas.dprMax;
+  return { ...SCENE, canvas: { ...SCENE.canvas, dprMax }, layers: [{ ...LAYER, params }] };
 }
 
-export default function Grass({ className, style, paused = false, onUnavailable, ...settings }: GrassProps) {
+export default function Grass({ className, style, paused = false, onUnavailable, pixelRatioMax, ...settings }: GrassProps) {
   const stage = useRef<HTMLDivElement>(null);
   const handle = useRef<DesignelyHandle | null>(null);
-  const scene = sceneWith(settings);
-  const key = JSON.stringify(scene.layers[0]!.params);
+  const scene = sceneWith(settings, pixelRatioMax);
+  const key = JSON.stringify([scene.canvas, scene.layers[0]!.params]);
   const latest = useRef({ scene, key, paused, onUnavailable });
   latest.current = { scene, key, paused, onUnavailable };
   const shown = useRef("");

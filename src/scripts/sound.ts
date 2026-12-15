@@ -65,6 +65,31 @@ function audio(): AudioContext | undefined {
   return context;
 }
 
+// Opening the AudioContext holds up the page while the audio device starts: about 200ms on a Mac, and it
+// depends on the machine's audio driver elsewhere. Done inside the click or key press that unlocks sound, it delays everything that press shows (the
+// end of the Intro, the theme switch). Where the browser lets audio start any time after the visitor's first
+// gesture, it is opened just after the page has painted the press instead. Safari only lets audio start inside
+// the gesture itself (it still has the prefixed webkitAudioContext), so there it opens at once, as before.
+const audioCanWait = () =>
+  !('webkitAudioContext' in window) && (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive === true;
+
+let audioWaiting: (() => void)[] | undefined;
+
+// Runs `use` with the AudioContext: at once if it is open or can't wait, otherwise once it has opened after the
+// next paint.
+function withAudio(use: (ctx: AudioContext | undefined) => void) {
+  if (context || !audioCanWait()) return use(audio());
+  if (audioWaiting) return void audioWaiting.push(() => use(audio()));
+  audioWaiting = [() => use(audio())];
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      const waiting = audioWaiting ?? [];
+      audioWaiting = undefined;
+      for (const run of waiting) run();
+    }),
+  );
+}
+
 function fade(gain: GainNode, to: number, seconds: number) {
   const now = gain.context.currentTime;
   gain.gain.cancelScheduledValues(now);
@@ -96,12 +121,15 @@ function updateAmbience() {
   const shouldPlay = ambienceState() === 'playing' && files.ambience;
   if (shouldPlay) {
     // Also wakes the AudioContext, which some browsers suspend while the tab is hidden.
-    audio();
-    ambience ??= createAmbience(files.ambience!);
-    clearTimeout(pauseTimer);
-    const { element, gain } = ambience;
-    if (element.paused) element.play().catch(ignore);
-    if (gain) fade(gain, AMBIENCE_VOLUME, FADE_IN_SECONDS);
+    withAudio(() => {
+      // Sound may have been muted while the AudioContext opened.
+      if (ambienceState() !== 'playing') return;
+      ambience ??= createAmbience(files.ambience!);
+      clearTimeout(pauseTimer);
+      const { element, gain } = ambience;
+      if (element.paused) element.play().catch(ignore);
+      if (gain) fade(gain, AMBIENCE_VOLUME, FADE_IN_SECONDS);
+    });
   } else if (ambience && !ambience.element.paused) {
     const { element, gain } = ambience;
     if (gain) fade(gain, 0, FADE_OUT_SECONDS);
@@ -133,18 +161,24 @@ function loadCue(name: SoundName): Promise<AudioBuffer | null> {
 export function unlockSound() {
   if (!started) return;
   unlocked = true;
-  audio();
-  for (const name of ['cue-link', 'cue-theme', 'cue-chatbot'] as const) if (files[name]) loadCue(name);
-  updateAmbience();
+  report();
+  withAudio(() => {
+    for (const name of ['cue-link', 'cue-theme', 'cue-chatbot'] as const) if (files[name]) loadCue(name);
+    updateAmbience();
+  });
 }
 
 // Plays a short Cue for one action: its file if there is one, otherwise the generated one.
 // Silent while locked, muted or hidden.
 export function playCue(cue: CueName) {
-  const name: SoundName = `cue-${cue}`;
   if (!started || !unlocked || muted || document.visibilityState !== 'visible') return;
-  const ctx = audio();
-  if (!ctx) return;
+  withAudio((ctx) => {
+    if (ctx && !muted) playCueWith(ctx, cue);
+  });
+}
+
+function playCueWith(ctx: AudioContext, cue: CueName) {
+  const name: SoundName = `cue-${cue}`;
   if (!files[name]) {
     generatedCues[cue](ctx, ctx.destination, read('theme'));
     return;
