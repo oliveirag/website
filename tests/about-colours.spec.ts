@@ -7,7 +7,7 @@ const ORIGINAL_COLOURS: Record<string, [day: string, night: string]> = {
   github: ['#4b5563', '#9ca3af'],
   linkedin: ['#2563eb', '#3b82f6'],
   twitter: ['#0284c7', '#93c5fd'],
-  instagram: ['#ea580c', '#f97316'],
+  claude: ['#ea580c', '#f97316'],
   python: ['#2563eb', '#60a5fa'],
   javascript: ['#ca8a04', '#fde047'],
   typescript: ['#3b82f6', '#93c5fd'],

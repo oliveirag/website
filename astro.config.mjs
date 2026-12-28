@@ -33,6 +33,16 @@ function keepDesignelyNotice() {
 export default defineConfig({
   integrations: [tailwind(), react(), mdx()],
   site: 'https://notgui.com',
+  // The styles travel inside each page, so its first paint waits for one response and nothing else.
+  build: {
+    inlineStylesheets: 'always',
+  },
+  // The pages in the navigation are fetched as soon as their links show, so moving to one never waits for the
+  // network. Astro holds back on a slow connection or with data saving on.
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'viewport',
+  },
   // Code in Thoughts posts is body text, which stays achromatic (ADR-0001), so it gets no syntax colours. It
   // takes the post's token colours instead and follows Night and Day with the rest of the page.
   markdown: {

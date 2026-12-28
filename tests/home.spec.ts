@@ -5,7 +5,7 @@ test('Home shows my name, About, the project cards and Commits', async ({ page }
 
   await expect(page.getByRole('heading', { name: 'guilherme oliveira' })).toBeVisible();
   await expect(page.getByText('about me')).toBeVisible();
-  await expect(page.getByText('contact me')).toBeVisible();
+  await expect(page.getByText('connect with me')).toBeVisible();
   await expect(page.getByText('tech stack')).toBeVisible();
   for (const project of PROJECT_TITLES) {
     await expect(projectCard(page, project)).toBeVisible();
@@ -18,12 +18,12 @@ test('About keeps the bio, contact, tech stack, photo, resume and Now Playing', 
 
   await expect(page.getByText('computer science @ ucf')).toBeVisible();
   await expect(page.getByText('currently building something cool')).toBeVisible();
-  await expect(page.getByText('goliveiracoll@gmail.com')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'olivxzs@gmail.com' })).toHaveAttribute('href', 'mailto:olivxzs@gmail.com');
   const social = {
     github: 'https://github.com/oliveirag',
     linkedin: 'https://www.linkedin.com/in/notgui/',
     twitter: 'https://x.com/notgui',
-    instagram: 'https://www.instagram.com/notgui/',
+    claude: 'https://claude.ai/u/notgui',
   };
   for (const [name, href] of Object.entries(social)) {
     await expect(page.locator('#contact').getByRole('link', { name, exact: true })).toHaveAttribute('href', href);

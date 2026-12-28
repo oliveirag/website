@@ -8,6 +8,9 @@ import { scenePalettes } from '../scripts/scene-palette';
 const NAME = ['guilherme', 'oliveira'];
 // Bloom Type's flower mix for the Intro. 'Wildflowers' is the other mix being considered.
 const FLOWER_MIX = 'Roses';
+// How fast they grow, against Bloom Type's own pace: fully grown by the time the Intro ends by itself (STAY_MS in
+// intro.ts).
+const GROWTH_SPEED = 1.5;
 // Below the tablet breakpoint the name is stacked on two lines, so the letters and flowers are large enough.
 const TWO_LINES = '(max-width: 639px)';
 // Two lines: the side margin, the gap between baselines and the tallest the letters get, against the screen.
@@ -103,6 +106,7 @@ function IntroBloom({ onRelease }: { onRelease: (release: () => void) => void })
               text={released ? ' ' : text}
               plain
               flowerMix={FLOWER_MIX}
+              growthSpeed={GROWTH_SPEED}
               backgroundColour={background}
               textColour={palette.name}
               flowerColour={palette.blooms}

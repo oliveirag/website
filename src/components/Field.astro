@@ -49,7 +49,8 @@ import { skyCustomProperties } from '../scripts/scene-palette';
 
   /* Without WebGL2 the band shows a still of the grass, rendered from the real scene in each theme (see
      scripts/render-field-stills.mjs). Its top edge is the grass line, so it is anchored there and fills the
-     band. Both themes' stills are present, so switching theme never waits for a download. */
+     band. The other theme's still is added once
+     the page has loaded, so it never holds up the one showing and switching theme doesn't wait for a download. */
   .field-still {
     position: absolute;
     inset: 0;
@@ -65,6 +66,26 @@ import { skyCustomProperties } from '../scripts/scene-palette';
 
   .field-still-day {
     background-image: url('../designely/grass-day.webp');
+  }
+
+  /* The same picture at two thirds the size, still two pixels per CSS pixel on any screen this fits. */
+  @media (max-width: 2400px) and (max-height: 1350px) {
+    .field-still-night {
+      background-image: url('../designely/grass-night-medium.webp');
+    }
+    .field-still-day {
+      background-image: url('../designely/grass-day-medium.webp');
+    }
+  }
+
+  /* Phones show only its middle third. */
+  @media (max-width: 639px) {
+    .field-still-night {
+      background-image: url('../designely/grass-night-small.webp');
+    }
+    .field-still-day {
+      background-image: url('../designely/grass-day-small.webp');
+    }
   }
 
   :root:not([data-theme='day']) .field-still-night,

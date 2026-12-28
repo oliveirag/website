@@ -76,6 +76,9 @@ const getGithubContributions = async () => {
 export default async function handler(req, res) {
     try {
         const contributions = await getGithubContributions();
+        // GitHub takes seconds to answer for every repo, so Vercel keeps the answer for an hour and refreshes it in the
+        // background for a day after that. Errors are never kept.
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
         res.status(200).json(contributions);
     } catch (error) {
         console.error("Error in GitHub contributions handler:", error.message, error.stack);

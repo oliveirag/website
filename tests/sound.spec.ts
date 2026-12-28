@@ -151,6 +151,8 @@ test('gestures, links, the theme toggle and a Chatbot send run the sound engine 
   await stubChatbot(page, 'hi');
 
   await page.goto('/');
+  // Home fetches the other pages ahead of time. Leaving it cancels any still on the way, which would count as failed.
+  await page.waitForLoadState('networkidle');
   await page.mouse.click(10, 300);
   await page.getByRole('button', { name: /^theme:/ }).click();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'chatbot' }).click();

@@ -1,3 +1,14 @@
+/* JetBrains Mono: everything the serifs below don't cover. One variable file holds every weight. It is Google Fonts'
+   Latin cut, served from this site so text never waits for another one, and its licence (SIL OFL 1.1) is
+   src/fonts/jetbrains-mono-LICENSE.md. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Instrument Serif: my name and page titles only (ADR-0001). Everything else stays JetBrains Mono, except the text of
    Thoughts posts and the Thoughts list, which reads in Source Serif 4 (src/styles/thoughts.css).
    The file is the one that came with the Bloom Type export, and its licence is src/designely/FONT_LICENSE.txt.
@@ -10,8 +21,21 @@
   font-display: swap;
 }
 
+/* What shows until Instrument Serif arrives: the visitor's own serif, narrowed to the same width, so my name
+   takes one line on a phone from the start and nothing under it moves. */
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  src: local('Georgia');
+  size-adjust: 76.6%;
+}
+@font-face {
+  font-family: 'Instrument Serif Fallback Times';
+  src: local('Times New Roman');
+  size-adjust: 83.8%;
+}
+
 :root {
-  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', 'Instrument Serif Fallback Times', Georgia, 'Times New Roman', serif;
 }
 
 /* Every page title is the h1 in the Sky. Set here, in the frame, so pages don't each opt in.

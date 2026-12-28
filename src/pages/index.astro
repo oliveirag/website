@@ -68,29 +68,29 @@ const mainProjects = [
 			</div>
       <div class="grid grid-cols-1 md:grid-cols-5 gap-6 text-base sm:text-lg lg:px-2">
         <div class="md:col-span-3 space-y-2 md:space-y-4">
-          <div id="about" class="motion-preset-slide-right-sm flex flex-col">
+          <div id="about" class="flex flex-col">
             <span class="font-bold">about me</span>
             <span>computer science @ <span class="text-yellow-800 dark:text-yellow-400">ucf</span></span>
             <span class="rainbow-letters">currently building something cool</span>
           </div>
-          <div class="motion-preset-slide-right-sm my-2 divider glow-divider w-full max-w-[552px]"></div>
-          <div id="contact" class="flex flex-col motion-preset-slide-right-sm motion-delay-75">
-            <span class="font-bold">contact me</span>
-            <span class="pointer-events-none"><span class="pointer-events-auto select-text">goliveiracoll@gmail.com</span></span>
+          <div class="my-2 divider glow-divider w-full max-w-[552px]"></div>
+          <div id="contact" class="flex flex-col">
+            <span class="font-bold">connect with me</span>
+            <a href="mailto:olivxzs@gmail.com" class="link w-fit">olivxzs@gmail.com</a>
             <span>or on
               <a href="https://github.com/oliveirag" target="_blank" rel="noreferrer" class="underline underline-offset-[3px] hover:decoration-2 text-gray-700 dark:text-gray-400">github</a>,
               <a href="https://www.linkedin.com/in/notgui/" target="_blank" rel="noreferrer" class="underline underline-offset-[3px] hover:decoration-2 text-blue-700 dark:text-blue-500">linkedin</a>,
               <a href="https://x.com/notgui" target="_blank" rel="noreferrer" class="underline underline-offset-[3px] hover:decoration-2 text-sky-800 dark:text-blue-300">twitter</a>,
-              <a href="https://www.instagram.com/notgui/" target="_blank" rel="noreferrer" class="underline underline-offset-[3px] hover:decoration-2 text-orange-800 dark:text-orange-500">instagram</a>
+              <a href="https://claude.ai/u/notgui" target="_blank" rel="noreferrer" class="underline underline-offset-[3px] hover:decoration-2 text-orange-800 dark:text-orange-500">claude</a>
             </span>
           </div>
-          <div class="my-2 divider glow-divider w-full max-w-[552px] motion-preset-slide-right-sm motion-delay-75"></div>
-          <div id="tech-stack" class="flex flex-col motion-preset-slide-right-sm motion-delay-150">
+          <div class="my-2 divider glow-divider w-full max-w-[552px]"></div>
+          <div id="tech-stack" class="flex flex-col">
             <span class="font-bold">tech stack</span>
             <span><span class="text-blue-800 dark:text-blue-400">python</span>, <span class="text-yellow-800 dark:text-yellow-300">javascript</span>/<span class="text-blue-700 dark:text-blue-300">typescript</span>, and <span class="text-orange-800 dark:text-orange-400">swift</span></span>
           </div>
-          <div class="my-2 divider glow-divider w-full max-w-[552px] motion-preset-slide-right-sm motion-delay-100"></div>
-          <div id="about-site" class="flex flex-col motion-preset-slide-right-sm motion-delay-150">
+          <div class="my-2 divider glow-divider w-full max-w-[552px]"></div>
+          <div id="about-site" class="flex flex-col">
             <span class="font-bold">about this site</span>
             <span>built with
               <span class="text-red-800 dark:text-red-400">astro</span>,
@@ -101,20 +101,26 @@ const mainProjects = [
           </div>
         </div>
         <div class="md:col-span-2 flex flex-col justify-center items-center md:items-center md:pt-4">
-          <div class="motion-preset-slide-left-sm motion-delay-100 w-56 md:w-72 mb-2">
+          <div class="w-56 md:w-72 mb-2">
             <Spotify />
           </div>
-          <div class="motion-preset-slide-left-sm motion-delay-100 w-56 h-56 md:w-72 md:h-72 rounded-xl overflow-hidden border relative">
-            <img 
-              src="/images/guilherme.jpg" 
-              alt="Guilherme Oliveira" 
-              class="w-full h-full object-cover"
-            />
+          <div class="w-56 h-56 md:w-72 md:h-72 rounded-xl overflow-hidden border relative">
+            <picture>
+              <source srcset="/images/guilherme.avif" type="image/avif" />
+              <img
+                src="/images/guilherme.jpg"
+                alt="Guilherme Oliveira"
+                width="600"
+                height="600"
+                class="w-full h-full object-cover"
+              />
+            </picture>
           </div>
           <a
             href="/resume.pdf"
+            data-astro-prefetch="false"
             download="Guilherme_Oliveira_Resume.pdf"
-            class="link w-fit inline-flex items-center min-h-11 mt-2 motion-preset-slide-left-sm motion-delay-150"
+            class="link w-fit inline-flex items-center min-h-11 mt-2"
           >download resume</a>
         </div>
       </div>
@@ -122,7 +128,6 @@ const mainProjects = [
 
 		</div>
     <div id="content-container" class="relative mt-12 sm:mt-16">
-      <div id="modal-fade" class="z-50 pointer-events-none absolute inset-0 bg-page motion-opacity-out-0 motion-duration-[800ms] motion-delay-[350ms]"></div>
       <div id="projects" class="flex flex-col gap-8">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-4">
           {mainProjects.map(project => (
