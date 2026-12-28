@@ -7,7 +7,7 @@ Guilherme Oliveira's personal site at notgui.com: who he is, what he builds, wha
 ### Scenes
 
 **Intro**:
-The opening screen where the name grows flowers on an empty sky. It ends when the visitor clicks, taps or presses a key.
+The opening screen where the name grows flowers on an empty sky. It ends when the visitor clicks, taps or presses a key, or by itself once the flowers have grown. A replayed Intro waits for the visitor.
 _Avoid_: Splash, loader, landing
 
 **Field**:

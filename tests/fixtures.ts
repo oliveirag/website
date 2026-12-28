@@ -69,10 +69,20 @@ export async function stubApis(page: Page, { nowPlaying, commits: commitsHandler
 // The Intro only shows in tests that ask for it with `test.use({ intro: true })`. Elsewhere the visitor has
 // already seen it this session, so Home opens straight onto the page. This is the one place a test knows the
 // Preferences storage key, and only to set up a visitor, never to check a result.
-export const test = base.extend<{ scene: boolean; intro: boolean }>({
+// The Intro also ends by itself after a few seconds, which a slow machine could reach in the middle of a test. It
+// does that only in tests that ask for it with `test.use({ introEnds: true })`: elsewhere the timer never starts.
+export const INTRO_STAY_MS = 4000;
+export const test = base.extend<{ scene: boolean; intro: boolean; introEnds: boolean }>({
   scene: [false, { option: true }],
   intro: [false, { option: true }],
-  page: async ({ page, scene, intro }, use) => {
+  introEnds: [false, { option: true }],
+  page: async ({ page, scene, intro, introEnds }, use) => {
+    if (intro && !introEnds) {
+      await page.addInitScript((stay) => {
+        const start = window.setTimeout;
+        window.setTimeout = ((run: TimerHandler, ms?: number, ...rest: unknown[]) => (ms === stay ? 0 : start(run, ms, ...rest))) as typeof window.setTimeout;
+      }, INTRO_STAY_MS);
+    }
     if (!intro) {
       await page.addInitScript(() => {
         try {
@@ -101,7 +111,6 @@ export const test = base.extend<{ scene: boolean; intro: boolean }>({
         } as typeof getContext;
       });
     }
-    await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.route('https://www.googletagmanager.com/**', (route) =>
       route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
     );

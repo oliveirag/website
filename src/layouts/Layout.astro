@@ -21,6 +21,7 @@ const { title, description = 'peep the website', reading = false } = Astro.props
 import '../styles/scrollbar.css';
 import '../styles/tokens.css';
 import '../styles/type.css';
+import monoFont from '../fonts/jetbrains-mono-latin.woff2?url';
 ---
 
 <!-- Pages swap with no animation: the Field carries on as it is, and input is never held up by a fade. -->
@@ -31,8 +32,8 @@ import '../styles/type.css';
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description}>
     <title>{title}</title>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- The serif for my name and page titles: preloaded so the Home heading shows in it from the start. -->
+    <!-- The site's two typefaces, preloaded so text shows in them from the start. -->
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
     <meta name="theme-color" content={themeColors.night}>
     <link rel="icon" href="/images/globe.png" type="image/png">
@@ -42,14 +43,21 @@ import '../styles/type.css';
     <script is:inline set:html={themeBeforePaintScript} />
     <script is:inline set:html={mutedBeforePaintScript} />
     <script is:inline set:html={introBeforePaintScript} />
-    <!-- Google tag (gtag.js). In the head and the same on every page, so it runs once per visit. -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-6LCTQSHDRD"></script>
+    <!-- Google tag (gtag.js). In the head and the same on every page, so it runs once per visit. Its file is
+         bigger than the rest of the page, so it downloads only once the page has loaded. -->
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
 
       gtag('config', 'G-6LCTQSHDRD');
+
+      addEventListener('load', () => {
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-6LCTQSHDRD';
+        document.head.append(tag);
+      }, { once: true });
     </script>
     <ClientRouter />
   </head>

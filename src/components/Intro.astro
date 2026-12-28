@@ -2,7 +2,7 @@
 // The Intro: full screen over Home on the first visit in a browser session. It shows only while <html> has
 // data-intro (set before first paint by the head script), so a returning visitor never sees it and a page
 // without JavaScript never shows it. Bloom Type draws into the stage after first paint (src/scripts/intro.ts).
-// When it ends, the name travels into Home's heading in the flight layer, above the fading cover.
+// It ends on a click, tap or key press, or by itself once the flowers have grown. When it ends, the name travels into Home's heading in the flight layer, above the fading cover.
 import { introCustomProperties } from '../scripts/scene-palette';
 ---
 

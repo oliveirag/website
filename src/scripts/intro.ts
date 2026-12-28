@@ -1,5 +1,5 @@
 // The Intro: on the first visit to Home in a browser session, the name grows flowers full screen until the
-// visitor clicks, taps or presses a key. Ending it marks the Intro seen, starts the sound and turns it into Home,
+// visitor clicks, taps or presses a key, or until the flowers have grown. Ending it marks the Intro seen, starts the sound and turns it into Home,
 // with keyboard focus on Home's heading: the flowers drift off, the name moves and scales into the heading and
 // the Field rises from below the screen. Home takes input from the first moment of that move.
 //
@@ -15,6 +15,9 @@ import { unlockSound } from './sound';
 
 export type IntroState = 'showing' | 'leaving';
 
+// The Intro ends by itself once the name has finished flowering (GROWTH_SPEED in IntroBloom.tsx), so nobody has to
+// work out that it's waiting for them. A replayed Intro stays until the visitor ends it, since they asked for it.
+const STAY_MS = 4000;
 // The whole move into Home. The name and the flowers take all of it, and so does the Field (see Intro.astro).
 const LEAVE_MS = 900;
 // The Intro's sky fades off Home a little sooner, so the page is readable before the name lands.
@@ -103,7 +106,7 @@ function swallowTrailingClick() {
 const travelEasing = () => getComputedStyle(root()).getPropertyValue('--intro-travel-ease').trim() || 'ease-out';
 
 // Runs the Intro shown in `intro`. Returns a function that tears it down without ending it.
-export function startIntro(intro: HTMLElement): () => void {
+export function startIntro(intro: HTMLElement, { endsByItself = true } = {}): () => void {
   const stage = intro.querySelector<HTMLElement>('[data-intro-stage]');
   const skip = intro.querySelector<HTMLButtonElement>('[data-intro-skip]');
   const flightLayer = document.querySelector<HTMLElement>('[data-intro-flight]');
@@ -116,6 +119,7 @@ export function startIntro(intro: HTMLElement): () => void {
   let flight: Flight | null = null;
   let drift: Animation | undefined;
   let leaveTimer: ReturnType<typeof setTimeout> | undefined;
+  let stayTimer: ReturnType<typeof setTimeout> | undefined;
   const bloom = stage ? loadBloom(stage, () => ended) : { release() {}, unload() {} };
 
   // A scroll, a press, a key or a resize during the move puts the name in its place at once, since the heading
@@ -128,12 +132,14 @@ export function startIntro(intro: HTMLElement): () => void {
     if (introState() === 'leaving') setIntroState(null);
   };
 
-  const end = (byPointer: boolean) => {
+  const end = (by: 'pointer' | 'key' | 'itself') => {
     if (ended) return;
     ended = true;
+    clearTimeout(stayTimer);
     write('introSeen', true);
-    unlockSound();
-    if (byPointer) swallowTrailingClick();
+    // Browsers let sound start only from the visitor's own press, so without one it waits for their first.
+    if (by !== 'itself') unlockSound();
+    if (by === 'pointer') swallowTrailingClick();
     const heading = focusHomeHeading();
     // Leaving shows the flight layer, so the name can be measured in it.
     setIntroState('leaving');
@@ -161,7 +167,7 @@ export function startIntro(intro: HTMLElement): () => void {
     if (!event.isPrimary || event.button !== 0) return;
     // No mouse events follow this press, so nothing on Home under it is pressed or focused.
     event.preventDefault();
-    end(true);
+    end('pointer');
   };
   // Clicking would move focus to the Intro itself after the heading took it.
   const onMouseDown = (event: MouseEvent) => event.preventDefault();
@@ -172,10 +178,10 @@ export function startIntro(intro: HTMLElement): () => void {
     if (ended || event.repeat || event.metaKey || (event.ctrlKey && !event.altKey)) return;
     event.preventDefault();
     event.stopPropagation();
-    end(false);
+    end('key');
   };
   // For a click that comes without a pointer, such as a screen reader activating the button.
-  const onSkip = () => end(false);
+  const onSkip = () => end('key');
 
   intro.addEventListener('pointerdown', onPointerDown);
   intro.addEventListener('mousedown', onMouseDown);
@@ -183,8 +189,10 @@ export function startIntro(intro: HTMLElement): () => void {
   skip?.addEventListener('click', onSkip);
 
   intro.focus({ preventScroll: true });
+  if (endsByItself) stayTimer = setTimeout(() => end('itself'), STAY_MS);
 
   function teardown() {
+    clearTimeout(stayTimer);
     clearTimeout(leaveTimer);
     flight?.land();
     drift?.cancel();
@@ -199,10 +207,10 @@ export function startIntro(intro: HTMLElement): () => void {
   return teardown;
 }
 
-// Plays the Intro in `intro` again for a visitor on Home who has already seen it, exactly as on a first visit:
+// Plays the Intro in `intro` again for a visitor on Home who has already seen it, as on a first visit:
 // from the start and from the top of Home, so it lands back on the heading. Returns startIntro's teardown.
 export function replayIntro(intro: HTMLElement): () => void {
   document.getElementById('sky')?.scrollTo({ top: 0, behavior: 'instant' });
   setIntroState('showing');
-  return startIntro(intro);
+  return startIntro(intro, { endsByItself: false });
 }

@@ -7,10 +7,11 @@
 //
 // It serves the build with `astro preview` and opens the Videos page in headless Chromium, which never shows
 // the Intro and draws WebGL in software (a frame takes a few seconds at this size, and the whole run about a
-// minute). For each theme it waits for the scene to draw a few frames with the pointer away from the grass, then
+// minute). It also saves each still at two thirds the size, and the middle third of that one for phones. For each theme it waits for the scene to draw a few frames with the pointer away from the grass, then
 // screenshots the band.
 import { spawn } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
@@ -27,6 +28,8 @@ const VIEWPORT = { width: 2400 * SCALE, height: 1350 * SCALE };
 const DRAW_TIMEOUT = 30 * 60_000;
 const OUT = new URL('../src/designely/', import.meta.url);
 const QUALITY = 72;
+// The smaller copies: their height, the quality they are saved at and the width phones get.
+const SMALLER = { height: 540, quality: 66, phoneWidth: 1600 };
 // The site opens in Night; the theme toggle switches to Day.
 const THEMES = ['night', 'day'];
 
@@ -77,6 +80,11 @@ try {
     await writeFile(file, webp);
     const { width, height } = await sharp(webp).metadata();
     console.log(`${file.pathname}: ${width}x${height}, ${Math.round(webp.length / 1024)} kB`);
+    const medium = await sharp(png).resize({ height: SMALLER.height }).png().toBuffer({ resolveWithObject: true });
+    const save = (image, name) => image.webp({ quality: SMALLER.quality, effort: 6 }).toFile(fileURLToPath(new URL(`grass-${theme}-${name}.webp`, OUT)));
+    await save(sharp(medium.data), 'medium');
+    const left = Math.round((medium.info.width - SMALLER.phoneWidth) / 2);
+    await save(sharp(medium.data).extract({ left, top: 0, width: SMALLER.phoneWidth, height: SMALLER.height }), 'small');
   }
   await browser.close();
 } finally {

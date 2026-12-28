@@ -1,7 +1,7 @@
-import { test, expect, type Page } from './fixtures';
+import { test, expect, INTRO_STAY_MS, type Page } from './fixtures';
 
 // The Intro: on the first visit to Home in a browser session, the name grows flowers full screen until the
-// visitor clicks, taps or presses a key. Each test starts a new browser session.
+// visitor clicks, taps or presses a key, or until the flowers have grown. Each test starts a new browser session.
 test.use({ intro: true });
 
 const intro = (page: Page) => page.getByRole('dialog', { name: 'intro' });
@@ -416,4 +416,26 @@ test('a visitor who has seen the Intro never downloads Bloom Type', async ({ pag
   await expect(homeHeading(page)).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(bloomRequests).toEqual([]);
+});
+
+test.describe('left alone', () => {
+  test.use({ introEnds: true });
+
+  test('the Intro ends by itself, shows Home and leaves the sound for the first click', async ({ page }) => {
+    await page.goto('/');
+    await expect(intro(page)).toBeVisible();
+
+    await expect(intro(page)).toBeHidden({ timeout: INTRO_STAY_MS + 5000 });
+    await expect(homeHeading(page)).toBeFocused();
+    await expect(page.locator('html')).toHaveAttribute('data-sound', 'locked');
+    await page.getByText('about me').click();
+    await expect(page.locator('html')).toHaveAttribute('data-sound', 'playing');
+
+    // It counts as seen, and a replay the visitor asks for stays until they end it.
+    await page.reload();
+    await expect(intro(page)).toBeHidden();
+    await page.getByRole('button', { name: 'replay intro' }).click();
+    await page.waitForTimeout(INTRO_STAY_MS + 1500);
+    await expect(intro(page)).toBeVisible();
+  });
 });

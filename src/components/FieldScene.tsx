@@ -246,11 +246,26 @@ export default function FieldScene() {
     });
   }, [running, lightening]);
 
+  const still = unavailable || lightening === 3;
+  // The other theme's still joins once the page has loaded and the browser is idle, or as soon as it's asked for.
+  const [bothStills, setBothStills] = useState(false);
+  useEffect(() => {
+    if (!still || bothStills) return;
+    let cancel: (() => void) | undefined;
+    const add = () => {
+      cancel = afterPaint(() => setBothStills(true));
+    };
+    if (document.readyState === 'complete') add();
+    else window.addEventListener('load', add, { once: true });
+    return () => {
+      window.removeEventListener('load', add);
+      cancel?.();
+    };
+  }, [still, bothStills]);
+
   const palette = scenePalettes[theme].field;
   const Grass = grassModule?.default;
   const shownQuality = lightening >= 2 ? 'fast' : quality;
-  const still = unavailable || lightening === 3;
-
   // data-palette and data-quality say which palette and quality the scene was last given, for anyone checking
   // from outside.
   return (
@@ -276,8 +291,8 @@ export default function FieldScene() {
       )}
       {still && (
         <>
-          <div className="field-still field-still-night" />
-          <div className="field-still field-still-day" />
+          {(theme === 'night' || bothStills) && <div className="field-still field-still-night" />}
+          {(theme === 'day' || bothStills) && <div className="field-still field-still-day" />}
         </>
       )}
     </div>
