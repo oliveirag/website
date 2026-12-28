@@ -321,8 +321,12 @@ test.describe('moving between pages', () => {
     await expect(hint).toBeVisible();
     const box = (await sky(page).boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.wheel(0, 300);
-    await expect(hint).toBeHidden();
+    // The browser drops a wheel turn sent in the first moments after a page change, so turn it again if it did.
+    await expect(async () => {
+      await page.mouse.wheel(0, 300);
+      await expect(hint).toBeHidden({ timeout: 500 });
+    }).toPass({ timeout: 5000 });
+    expect(await sky(page).evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   });
 
   test('Home works after leaving it and coming back: Commits, Now Playing and keyboard scrolling', async ({ page }) => {
